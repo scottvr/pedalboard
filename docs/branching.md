@@ -109,3 +109,12 @@ Not done: `lafvin-composed-display` still carries B, C, H and I as direct commit
 checked out in the three main clones until B and C are cut as topics; `core-main/` stays a
 detached worktree at the upstream main the bench built with (core's `main` is 54 commits
 newer). Upstream moved under every topic on 2026-10-23: rebase before the PRs.
+
+2026-11-26: the "one `scottvr` branch merging all of them" from "If upstream declines" exists,
+named `pedal`, in cli, targets and core: `main` plus every topic we keep, rebuilt like any
+integration branch. It is meant as the forks' GitHub default branch, so a visitor lands on
+our work while `main` stays the mirror. The per-board branches (`pedal-43b`,
+`pedal-lafvin-display`) stay as long as a board needs a different topic set. Conflicts
+between topics are resolved in `pedal`'s merge commits, not by stacking, so each topic stays
+one change anyone can cherry-pick; `rerere.enabled` is on in the three forks so a rebuild
+replays the recorded resolutions.

@@ -434,6 +434,17 @@ boot needs no further purchase; the 5-DSI-TOUCH-A (sprint item 10) is its panel.
 
 ## Done
 
+- 2026-11-26: a combined `pedal` integration branch in cli, targets and core (worktrees
+  `cli-pedal/`, `targets-pedal/`, `core-pedal/`): our `main` (not today's upstream, which is
+  38-52 commits ahead) plus every topic we keep, merged `--no-ff`. targets adds track L and
+  core adds `composed-st7789-spi`, which no build used before. Two cli test conflicts were
+  resolved in the merges and recorded with `rerere` (now on in all three forks):
+  no-audio-chip vs spi-microsd (both tests kept, as on `pedal-43b`), and spi-microsd vs
+  st7789 (`qspi || spi || sdSpi` for the `spi_master.h` include, both test sets kept). cli
+  board tests 23/23; the targets files show the same seven environmental failures as the two
+  per-board branches. Not built on hardware yet. Not yet done (the auto-mode classifier
+  blocked it; it waits for the user): pushing `pedal`, `pedal-43b` and `pedal-lafvin-display`
+  to the forks and making `pedal` the GitHub default branch.
 - 2026-11-12: PR refresh after a quiet fortnight. Upstream is active (targets and core moved
   today) but has not touched the PRs. cli#7: every CodeRabbit thread resolved (the expander
   card-select on a shared QSPI host, `3ad38fa`, 2026-11-08); the remaining Docstring Coverage
