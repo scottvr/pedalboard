@@ -12,9 +12,13 @@ The display inventory, kept so a change to a shared piece (the composer's SPI ad
 base, a touch binding) is checked against every panel it reaches before it lands. Boards with
 their own panels are listed with the bare panels; the P4 boards themselves are in `docs/p4.md`.
 
+**Photos.** One or two per item in `docs/photos/inventory/`, named after the item and linked from
+its row. Save them at 2000 px or less with the metadata stripped: this repository is public, and
+phone photos carry the location they were taken at.
+
 | Display | Interface, panel, touch | Arrived | Serves |
 | --- | --- | --- | --- |
-| LAFVIN kit 2.8" TFT (in the carrier) | SPI ST7789 240x320, FT6336U capacitive touch on the carrier's I2C | 2026-10-09 | The kit pedal, tracks B and C (`docs/kit.md`, `docs/display.md`) |
+| LAFVIN kit 2.8" TFT (in the carrier) ([photo](photos/IMG_1302.jpeg)) | SPI ST7789 240x320, FT6336U capacitive touch on the carrier's I2C | 2026-10-09 | The kit pedal, tracks B and C (`docs/kit.md`, `docs/display.md`) |
 | Freenove FNK0104AB ESP32-S3 2.8" display board | SPI ILI9341 240x320 (BGR, inverted), FT6336U touch with INT and reset routed, ES8311 codec with mic and speaker amp, SDMMC 4-bit slot; ESP32-S3R8 (8 MB PSRAM) with 16 MB flash. Pin map below | earlier, noticed in the inventory 2026-11-14 | A second all-in-one S3 for the composer's SPI adapter, and a pedal home with a panel, codec and card on board: track B's FT6336 binding applies as is, the panel needs an ILI9341 sibling of the ST7789 pipeline |
 | Waveshare ESP32-S3-Touch-LCD-4.3B | 16-bit RGB 800x480, GT911 touch, CH422G expander; "died" 2026-10-19, but the fault was a bad USB cable on the hub (cable replaced, board runs; recorded 2026-11-14) | 2026-10-15 | Track F's gift board and the pedal's 4.3B home (`docs/waveshare-43b.md`) |
 | XIITIA 3.5" ST7796 module, 1 of 2 in hand | SPI ST7796 320x480, 8-pin, 3.3 V, no touch | 2026-10-21 (one seen; the order says two, second unaccounted for as of 2026-10-23) | Display-only pedal on a bare S3; the composer's SPI adapter; one spare or for a P4 |
@@ -25,6 +29,34 @@ their own panels are listed with the bare panels; the P4 boards themselves are i
 
 Not owned: the Waveshare ESP32-S3-Touch-AMOLED-2.06 (upstream's reference board) and the
 ESP32-S3-Touch-LCD-3.49 (assessed below, not bought).
+
+## Antennas on hand
+
+| Antenna | Specs (seller's sheet) | Where it is |
+| --- | --- | --- |
+| OA-FW4006 flex (FPC) | 2400-2500 MHz (centre 2450), 0.12 dBi, 33% efficiency, VSWR < 1.8, vertical polarization, omnidirectional, 50 ohm, 5 W max; 40 x 5.5 x 0.15 mm, 4 cm RF0.81 coax, **IPEX 1st generation** plug, -40 to +80 C | On the ESP32-P4-WIFI6-POE-ETH (2026-12-26, [photo](photos/inventory/esp32-p4-wifi6-poe-eth-c6-antenna.jpg)) |
+
+**Which plug it has: probably the right one.** Espressif's datasheet gives the ESP32-C6-MINI-1U a
+*third* generation connector (Hirose W.FL, I-PEX MHF III, Amphenol AMMC; section 10.2), while the
+OA-FW4006 sheet says 1st generation (U.FL / MHF I, larger). The user reports a snug, sound fit
+(2026-12-26, with a photo; it looks seated, but the size cannot be measured from it). A 1st
+generation plug should be loose on that connector, so the seller's sheet is probably wrong or
+old. Confirm by signal strength at first Wi-Fi bring-up. When buying another for this module, ask
+for MHF III / W.FL. At 0.12 dBi and 33% this is a weak antenna, so a better one is worth having
+where range matters.
+
+## Other boards on hand
+
+| Board | Notes | Found |
+| --- | --- | --- |
+| Teensy 4.0 with headers, one (SparkFun DEV-16997, batch 186152) | Header pins come soldered on. Cortex-M7 at 600 MHz, 1 MB RAM. TONE3000's MIT `nam-a2-engine` targets this core: about 33% estimated for one A2-Lite model at 48 kHz (scaled from 4,059 cycles per sample on the Daisy, not measured); A2-Full does not fit in real time | 2026-12-24 |
+| Teensy audio shield, two | Line in and out, headphone out, microSD. Bought for the 4.0, so probably Rev D (SparkFun sells that as DEV-15845), which plugs straight on; confirm on the silkscreen. A guitar needs a buffer in front | 2026-12-24 |
+
+**Contamination, 2026-12-25.** Most of the recently used boards (the LAFVIN board, a DSI board
+or panel, the 4.3B, and probably others) were found with cat vomit on them, exposed for about a
+week, unpowered and without batteries. Being cleaned with isopropyl, then dried overnight.
+Before first power: inspect, check 5V and 3V3 for shorts to GND, power each one alone. If one
+of these misbehaves later, consider corrosion before the code.
 
 ## What the targets tree drives today
 

@@ -15,15 +15,18 @@ file; the pedal fork's branch is `lavfin-kit-notes`.
 - Work that lives outside this repo (the Geastack forks) is a **track** in the table below:
   one row per upstream change, with its fork branch, what it has run on, and its PR. That
   table is the only place that state is kept.
-- **Upstream stance (2026-11-18).** We keep building on Gea and keep the forks tracking
-  upstream, but we no longer maintain PRs: no new PRs to geastack or coyopedal, and the
-  open ones (targets#5, targets#6, cli#7) are not rebased just to stay mergeable. The
-  maintainer asked for the board support, then never answered the PRs, and twice upstream
-  landed the same change itself while ours waited. Anything our forks carry is public on
-  github.com/scottvr for him to take. Topic branches stay one change each, because that
-  keeps them easy to re-merge after upstream moves and easy for anyone to cherry-pick, not
-  because they are headed for a PR. When upstream lands its own version of one of our
-  changes, drop our topic and take theirs (as with K).
+- **Upstream stance (2026-11-18, revised 2026-12-26).** We keep building on Gea and keep the
+  forks tracking upstream. A PR is a gift: when work we did for ourselves is ready and useful to
+  others, we may offer it, once. We do not keep it mergeable afterwards. If it goes stale waiting,
+  it stays stale; we update our branches when it suits us, on our schedule. We are equally fine
+  carrying the work in our own fork (`pedal`) and letting the maintainer cherry-pick from
+  github.com/scottvr. One rework after a real review is a choice each time, not a duty: the user
+  chose it for targets#5, targets#6 and cli#7 after the 2026-12-21 review. Do not propose
+  rebasing a PR just because it no longer merges. Topic branches stay one change each, because
+  that keeps them easy to re-merge and to cherry-pick. When upstream lands its own version of one
+  of our changes, drop our topic and take theirs (as with K).
+  Why: the maintainer asked for the board support, left the PRs unanswered for about nine weeks,
+  and twice landed the same change himself while ours waited.
 - A task handed to a subagent gets a **brief** first: goal, the files it may touch, how it is
   tested, and what "done" looks like. The brief lives under the track or sprint item it serves;
   the agent reads the topic file under `docs/` for background and writes findings back there.
@@ -193,7 +196,7 @@ Repositories: github.com/geastack/cli, geastack/targets, geastack/core (packages
 GPL-3.0, releases most days, no CONTRIBUTING file, and the one author is `dashersw`, who
 also wrote coyopedal: one upstream conversation covers all four repositories. State as of
 2026-10-12. Since 2026-11-18 the PR column is a record, not a plan: "not yet" means "not
-sent", and none will be (see "Upstream stance" under Cadence).
+sent"; whether one is ever offered is case by case (see "Upstream stance" under Cadence).
 
 | Track | Change                                                                                                                                                                                                                                         | Repos               | Fork branch | Ran on hardware | PR  |
 | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ----------- | --------------- | --- |
@@ -202,13 +205,41 @@ sent", and none will be (see "Upstream stance" under Cadence).
 | C     | FT6336 touch adapter in the chips catalog; the binding gains the Touchscreen surface (`ft6336_touchscreen.cpp`), viewport mapping and the audio task-priority rule; the base's touch gate already admits any non-FT3168 driver                | chips, targets      | `lafvin-composed-display`: targets ca3372d, core 14f08ad | builds, not flashed |     |
 | D     | Codec-less I2S DAC binding for the PCM5100 (I2S half of the ES8311 binding without the codec-dev calls); only if the kit's speakers become the monitor path                                                                                    | targets, chips      | not started | no              |     |
 | E     | Ask whether the LAFVIN target belongs in `@geastack/targets` once B and C are in                                                                                                                                                               | targets             |             |                 |     |
-| F     | Waveshare ESP32-S3-Touch-LCD-4.3B as a composed board: the 7-inch definition's panel electronics with the B's notes (RS485 on UART0, CAN, isolated I/O, RTC, charger), a `build-config.json` entry and a board page; a small gift PR, asked about by someone on his side (`docs/waveshare-43b.md`) | targets             | `waveshare-touch-lcd-4.3b` (rebased on upstream `9546973`) | yes, 2026-10-15: panel, touch by hand, counter runs | [targets#5](https://github.com/geastack/targets/pull/5), opened 2026-10-16 |
-| G     | SPI microSD for composed boards: the composer takes `storage.microSD.interface: "spi"` (MOSI, MISO, SCK, chip-select on a GPIO or an expander line), the base's card mount gains the SDSPI path, declared on the 4.3B and the 7-inch (same wiring). Second gift; the pedal needs it to boot on the 4.3B (`docs/waveshare-43b.md`) | cli, targets        | topic `composed-spi-microsd`: cli 4862571 + review follow-up d112d31 (`cli-spi-sd/`; CodeRabbit on cli#7: a card sharing the QSPI panel's host must ride its bus pins, one expander line per role, maxFreqKhz capped at the 20 MHz SDSPI limit; a node_modules symlink slipped into the first push and was amended out), targets 5787fc2 (`targets-spi-sd/`, stacked on the gift branch 429f9ba in `targets-4.3b/`); rebased onto upstream main and force-pushed 2026-10-23, then amended for CodeRabbit's finding on targets#6 (the 7–36V input is the board's DC terminal, not the charger's; the definition comment's stale "not yet verified" and the doc's "microSD not exercised" fixed in the same pass) and pushed again; PRs mergeable | yes, 2026-10-16: card mounts over SPI2 with the select on EXIO4, push and list verified | [cli#7](https://github.com/geastack/cli/pull/7) and [targets#6](https://github.com/geastack/targets/pull/6) (sits on #5), opened 2026-10-16 |
+| F     | Waveshare ESP32-S3-Touch-LCD-4.3B as a composed board: the 7-inch definition's panel electronics with the B's notes (RS485 on UART0, CAN, isolated I/O, RTC, charger), a `build-config.json` entry and a board page; a small gift PR, asked about by someone on his side (`docs/waveshare-43b.md`) | targets             | `waveshare-touch-lcd-4.3b` (rebased on upstream `9546973`) | yes, 2026-10-15: panel, touch by hand, counter runs | [targets#5](https://github.com/geastack/targets/pull/5), opened 2026-10-16; changes requested 2026-12-21, rework below |
+| G     | SPI microSD for composed boards: the composer takes `storage.microSD.interface: "spi"` (MOSI, MISO, SCK, chip-select on a GPIO or an expander line), the base's card mount gains the SDSPI path, declared on the 4.3B and the 7-inch (same wiring). Second gift; the pedal needs it to boot on the 4.3B (`docs/waveshare-43b.md`) | cli, targets        | topic `composed-spi-microsd`: cli 4862571 + review follow-up d112d31 (`cli-spi-sd/`; CodeRabbit on cli#7: a card sharing the QSPI panel's host must ride its bus pins, one expander line per role, maxFreqKhz capped at the 20 MHz SDSPI limit; a node_modules symlink slipped into the first push and was amended out), targets 5787fc2 (`targets-spi-sd/`, stacked on the gift branch 429f9ba in `targets-4.3b/`); rebased onto upstream main and force-pushed 2026-10-23, then amended for CodeRabbit's finding on targets#6 (the 7–36V input is the board's DC terminal, not the charger's; the definition comment's stale "not yet verified" and the doc's "microSD not exercised" fixed in the same pass) and pushed again; superseded by the 2026-12-24 rework below | yes, 2026-10-16: card mounts over SPI2 with the select on EXIO4, push and list verified | [cli#7](https://github.com/geastack/cli/pull/7) and [targets#6](https://github.com/geastack/targets/pull/6) (sits on #5), opened 2026-10-16; changes requested 2026-12-21, both conflict with main |
 | H     | Source walk prunes the CLI's `.gea` state directory (fork `d107bfb`); without it any build root other than `.gea/build` fails on reconfigure with a ninja dependency cycle | targets             | topic `source-walk-prune-gea-state`: targets 4391f83 (`targets-track-h/`), cut 2026-10-23 from the bench chain's commit; also on `lafvin-composed-display` as `d107bfb` | yes, every pedal build since 2026-10-12 | not yet |
 | I     | RGB panel binding answers `Display::flushOdometerRead`, which core's display contract declares (RGB hunk of fork `f65c525`); without it an app that reads the odometer fails to link | targets             | topic `rgb-flush-odometer-read`: targets df7e404 (`targets-track-i/`), cut 2026-10-23 with a full message; also inside `f65c525` on `lafvin-composed-display` | yes, 2026-10-16 on the 4.3B | not yet |
 | J     | GT911 binding honours `GEA_EMBEDDED_TOUCH_TASK_STACK_EXTERNAL` like the FT3168 binding: controller in PSRAM, heap task stack there, static members compiled out (4.4 KB of internal RAM on the 4.3B pedal); test covers both bindings | targets             | topic `gt911-external-task-stack`: targets 7504bc5 (`targets-track-j/`), on upstream main of 2026-10-23; merged into `pedal-43b` | yes, 2026-10-16 22:05: with A and K stacked, the 4.3B pedal's audio boot places the graph and starts the USB host (`docs/waveshare-43b.md`, "The pedal's audio boot places") | not yet |
 | K     | `gea_ui_state_external.lf` also maps `libgea_active_geatsc.a` (the compiler's one hashed app object, 4,977 bytes of DIRAM on the 4.3B pedal, 4,269 of it .bss) to external RAM; ldgen does not existence-check an archive-level wildcard, so apps without the archive are unaffected | targets             | **Superseded 2026-10-23**: upstream `dfeb417` adds the same `libgea_active_geatsc.a` mapping to the fragment; branch and worktree dropped (old tip kept as tag `pre-rebase-ui-state-external-app-archive`) | yes, same boot as J | none needed |
 | L     | Base target yields `GEA_EMBEDDED_RUNTIME_TASK_STACK_BYTES` and `_EXTERNAL` to an app that declares them in `gea.defines`, the way it yields the panel-endian define to a composed board. Since upstream `b9db1ab` (2026-10-21, in 0.1.108) the base hard-sets 32768 and 1 for every board, and an app's own value meets it on the same command line: `-Werror` fails every engine unit with "redefined". coyopedal (upstream's own package.json too) sets 20480. | targets | topic `runtime-task-stack-app-override`: targets 90fc082 (`targets-track-l/`), with test | the pedal's revalidation build on 0.1.108 hit it 2026-10-23; the pedal-side workaround (`9029ad0`, drop the app defines) is what the build runs with | not yet; issue text drafted below |
+
+**Tracks F and G, review of 2026-12-21 (worked 2026-12-24).** dashersw requested changes on all
+three PRs. Upstream had landed its own SPI microSD on 2026-11-14 (hard-wired or GPIO select,
+SPI2, 20 MHz) and moved the targets to `targets/<chip>/<vendor>/<board>`, so the PR heads
+conflict or point at a directory that is gone. Reworked on upstream main of 2026-12-24, local
+only, nothing pushed:
+
+- `composed-spi-microsd-v2` in `cli/` (655b147) and `targets/` (9e39769): only what upstream
+  lacks (expander select, host, clock cap, bus ownership on failure). targets#6 no longer sits
+  on #5.
+- `waveshare-touch-lcd-4.3b-v2` (59810d8, `targets-4.3b/`): new layout, clock profile, RTC.
+- `bench-43b` (`targets-bench-43b/`): both merged plus the 4.3B's card slot (d074887), which
+  goes to whichever PR lands second. Build the bench image from this one.
+
+The bench image (`images/lcd43b-20261224-bench-d074887-counter`) was flashed 2026-12-26; first results in `docs/waveshare-43b.md`. Upstream targets
+main needs core main (`PaintRows`, not in core 0.1.98): build with `GEA_CORE_DIR`,
+`GEA_HOST_DIR`, `GEA_ENGINE_DIR` and `GEA_ELEMENTS_DIR` at `core/packages/*`, core checked out at
+upstream main with `npm install` run in `core/packages/core`. Keep the build root outside the
+app: `.gea/<other>` hit track H's dependency cycle again, on today's upstream main.
+
+Next: finish the 4.3B bench (panel by eye, touch by finger, RTC across a power cycle, card
+inserted after a failure), fill the [BENCH] lines in `tmp/pr-replies-2026-12-24.md`, then tag the old heads
+`pre-rebase-*`, force-push the v2 branches over the PR branches and post. RS485 needs no new
+code upstream (`Uart` on TX 44, RX 43); CAN has no driver there and is a separate discussion.
+cli#7 must merge and release before targets#6. After they land, or when the pedal's integration
+branches are rebuilt on them, coyopedal's `sd_models.cpp` has to follow the new header: the
+select line is `storageSpi.expanderSelect` (was `expander.cardSelect`) and `storageSpi.spiHost`
+is the number 2 or 3 (was a `spi_host_device_t`).
 
 Draft issue for geastack/targets (track L), written to go with a PR; kept as the
 explanation of the topic branch, not to be opened (2026-11-18):

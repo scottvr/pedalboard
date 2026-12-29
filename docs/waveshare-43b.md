@@ -147,6 +147,55 @@ CRC matched; `GEADEV LS /sdcard` lists the file at 60 bytes beside the Mac's Spo
 folders. Both gifts have now run on the board; both branches wait on the user's commit and
 push, the targets one stacked on the gift commit until that PR merges.
 
+### The rework for upstream's own SPI slot (2026-12-24)
+
+Upstream landed SPI microSD itself on 2026-11-14 (for the CrowPanel Advance, whose select is
+hard-wired), so track G shrank to what it lacks. What changed from the design above:
+
+- No select at all is valid (hard-wired). Only naming both a GPIO and an expander line is an error.
+- The header's `SdSpiConfig` carries the select line (`expanderSelect`), the host as a number
+  (`spiHost`, 2 or 3) and `maxFreqKhz` (at most 20000). `IoExpanderConfig` has no `cardSelect`.
+- Bus ownership: `spi_bus_initialize` answering `ESP_ERR_INVALID_STATE` only says someone has the
+  host. The mount now joins it only with a GPIO select on the same pins, and frees only a bus it
+  initialised itself.
+- A CLI without the new fields composes the slot as hard-wired: it builds, and the mount fails
+  because the card is never selected. The CLI has to be released first.
+- RS485 needs no board role: TXD (GPIO44) drives the SP3485's DE and RE through a transistor, so
+  upstream's `Uart` API reaches it. OD0/OD1 are the CH422G's OC0/OC1 (expander pins 8 and 9).
+- The PCF85063 is a catalog chip upstream now, supported on the S3 base.
+
+None of this has run on the board yet; the runs recorded above are the October code.
+
+### Bench, 2026-12-26 (first half, over USB only)
+
+Board `44:1B:F6:C8:B0:4C`, cleaned after the contamination noted in `docs/displays.md`. It came up
+still running the October pedal, which takes the USB port as a host, so it was entered with BOOT
+held; an old cable carried power but no data. Full flash saved and verified against the chip first:
+`images/lcd43b-20261226-backup-full16MB.bin` (gitignored, sha256 `b57d885c2ce5011c...`; it may hold
+Wi-Fi credentials, so do not share it). Logs: `tmp/bench-2026-12-26/`.
+
+- Boots; 8 MB PSRAM test passes; CH422G ready; panel at 16 MHz with 24-row bounce buffers (30 did
+  not fit); GT911 at 0x5d; steady 62.5 fps. Picture and real touch not yet confirmed by eye.
+- RTC: first boot says it lost power. After `GEADEV SETTIME` it restored the clock across a chip
+  reset. Not yet tried across a power cycle.
+- Card: `ESP_ERR_TIMEOUT` with the slot believed empty (not yet looked at), the app keeps running,
+  and a second access in the same boot does not try again. Mounting with a card not yet tried.
+- **Screen dark: the panel ribbon's connector has lost its latch (found 2026-12-26).** No backlight,
+  while the firmware drew correctly (framebuffer read back over USB:
+  `tmp/bench-2026-12-26/5-framebuffer.png`, a white 0 and two buttons; brightness 100). Pinching the
+  ribbon connector by hand lit the panel, so firmware and panel were good then. The broken actuator
+  was found. A guitar pick wedged in as a shim made it worse: pinching no longer lights it (reported
+  2026-12-27); a bent contact, a crooked ribbon, or backlight damage is suspected, not confirmed.
+  **Do not power it if two contacts touch.** Next: photos of the connector and the ribbon's contacts,
+  then a shim of thin plastic or a new connector (probably 40-pin 0.5 mm; match it before ordering).
+  The user has a second Waveshare 4.3" display on a board with no ESP (perhaps the DSI LCD in
+  `docs/displays.md`): a possible donor for the latch or a panel test, only if part numbers match.
+- Still to do: picture and touch by eye, a card mounted and read, the RTC across a power cycle. The
+  card and RTC checks need no screen: `tmp/bench-2026-12-26/mon.py 13 "3@GEADEV LS /sdcard"` run with
+  the IDF Python (it finds the port; opening it resets the board).
+- Leaving the ROM bootloader over USB works with esptool `--after watchdog-reset`. Opening the port
+  with pyserial resets this board, even with DTR and RTS held false.
+
 ## The pedal on the 4.3B (started 2026-10-16, overnight)
 
 Sprint item 8's second step, in the pedal fork (branch `lavfin-kit-notes`), built against the
